@@ -1,0 +1,119 @@
+{
+ "product-reviews": [
+  "Product review apps",
+  [
+   "judgeme",
+   "loox",
+   "yotpo-social-reviews",
+   "product-reviews-addon",
+   "okendo-reviews",
+   "ali-reviews",
+   "rivyo-product-review",
+   "vitals"
+  ]
+ ],
+ "email-sms-marketing": [
+  "Email and SMS marketing apps",
+  [
+   "klaviyo-email-marketing",
+   "omnisend",
+   "privy",
+   "mailchimp",
+   "postscript-sms-marketing",
+   "attentive",
+   "pushowl",
+   "avada-email-marketing",
+   "seguno"
+  ]
+ ],
+ "page-builders": [
+  "Page builder apps",
+  [
+   "pagefly",
+   "gempages",
+   "shogun",
+   "ecomposer"
+  ]
+ ],
+ "subscriptions": [
+  "Subscription apps",
+  [
+   "subscription-payments",
+   "bold-subscriptions",
+   "subscriptions-by-appstle",
+   "seal-subscriptions"
+  ]
+ ],
+ "dropshipping-print-on-demand": [
+  "Dropshipping and print on demand apps",
+  [
+   "dsers",
+   "zendrop",
+   "spocket",
+   "autods",
+   "eprolo",
+   "printful",
+   "printify",
+   "gelato-print-on-demand"
+  ]
+ ],
+ "upsell-bundles": [
+  "Upsell and bundle apps",
+  [
+   "reconvert-upsell-cross-sell",
+   "frequently-bought-together",
+   "bundler-product-bundles",
+   "rebuy",
+   "zipify-oneclickupsell",
+   "honeycomb-upsell-funnels",
+   "bundles",
+   "shopify-bundles",
+   "ultimate-sales-boost"
+  ]
+ ],
+ "shipping-tracking-returns": [
+  "Shipping, order tracking and returns apps",
+  [
+   "aftership",
+   "track123",
+   "parcelpanel",
+   "shippo",
+   "shipstation",
+   "easyship",
+   "sendcloud",
+   "route",
+   "returns-center-by-aftership",
+   "loop-returns"
+  ]
+ ],
+ "seo-translation": [
+  "SEO and translation apps",
+  [
+   "plug-in-seo",
+   "avada-seo-suite",
+   "seo-booster",
+   "langify",
+   "weglot",
+   "translate-and-adapt"
+  ]
+ ],
+ "sales-channels": [
+  "Sales channel apps",
+  [
+   "google",
+   "facebook",
+   "tiktok",
+   "pinterest",
+   "marketplace-connect",
+   "collective"
+  ]
+ ],
+ "customer-support-chat": [
+  "Customer support and chat apps",
+  [
+   "tidio-chat",
+   "helpdesk",
+   "inbox"
+  ]
+ ]
+}

@@ -22,6 +22,7 @@ ACTOR = 'https://apify.com/eladlydev/shopify-app-reviews-monitor'
 INDEXNOW_KEY = '994db8e5b4f4b891bccb4fce9d0ec7c8'  # public by design: IndexNow verifies it from the site
 HERE = Path(__file__).parent
 APPS = json.loads((HERE / 'apps.json').read_text())
+CATS = json.loads((HERE / 'categories.json').read_text())
 PER_APP = 40
 CHUNK = 30  # apps per Actor run: keeps each run far below the account's per-run charge cap
 OUT = HERE / 'docs'
@@ -173,12 +174,35 @@ def main() -> None:
                      'lowshare': br.get('1', 0) + br.get('2', 0), 'btotal': btotal})
         urls.append(f'{BASE}/{h}/')
     rows.sort(key=lambda x: -x['total'])
+
+    def table_of(xs: list[dict], up: str = '') -> str:
+        return '<div class="tw"><table><tr><th>App</th><th>Rating</th><th>Reviews</th><th>Latest reviews avg.</th><th>1–2 star share</th><th>Recent reviews answered</th></tr>' + ''.join(
+            f"<tr><td><a href=\"{up}{x['h']}/\">{e(x['short'])}</a></td><td>{x['rating']}</td><td>{x['total']:,}</td><td>{x['recent']:.1f}</td><td>{pct(x['lowshare'], x['btotal'])}</td><td>{pct(x['replied'], x['n'])}</td></tr>" for x in xs) + '</table></div>'
+
+    cat_cards = []
+    for cs, (label, handles) in CATS.items():
+        xs = [x for x in rows if x['h'] in handles]
+        if len(xs) < 3:
+            continue
+        best = max(xs, key=lambda x: (x['rating'], x['total']))
+        most = xs[0]
+        lows = sorted((r for x in xs for r in by[x['h']] if int(r['rating']) <= 2 and (r.get('text') or '').strip()), key=lambda r: r.get('date') or '', reverse=True)[:8]
+        names = ', '.join(x['short'] for x in xs[:3])
+        lead2 = (f"{most['short']} has both the most reviews ({most['total']:,}) and the highest rating ({most['rating']})." if most is best else
+                 f"{most['short']} has the most reviews ({most['total']:,}); {best['short']} has the highest rating ({best['rating']}).")
+        lead2 = e(lead2)
+        cbody = f"""<div class="nav"><a href="../../">← All apps</a></div><h1>{e(label[0].upper() + label[1:])} for Shopify Compared: Ratings and Recent Complaints</h1>
+<p class="lead">{len(xs)} {e(label.lower())} compared by Shopify App Store rating, number of reviews, the average of their latest reviews, share of 1 and 2 star reviews and how often the developer replies. {lead2} Updated {stamp}.</p>
+{table_of(xs, '../../')}{'<h2>Newest 1 and 2 star reviews in this category</h2>' + ''.join(review_html(r, r.get('appName')) for r in lows) if lows else ''}{cta()}"""
+        page(f'compare/{cs}/', f'{label[0].upper() + label[1:]} for Shopify Compared: {names} and More', f'Compare {len(xs)} {label.lower()} for Shopify, including {names}: rating, review count, latest review trend, share of 1 and 2 star reviews and developer reply rate. Updated daily.', cbody)
+        cat_cards.append(f'<li><a href="compare/{cs}/">{e(label[0].upper() + label[1:])}</a> ({len(xs)} apps)</li>')
+        urls.append(f'{BASE}/compare/{cs}/')
     table = '<div class="tw"><table><tr><th>App</th><th>Rating</th><th>Reviews</th><th>Latest reviews avg.</th><th>1–2 star share</th><th>Recent reviews answered</th></tr>' + ''.join(
         f"<tr><td><a href=\"{x['h']}/\">{e(x['short'])}</a></td><td>{x['rating']}</td><td>{x['total']:,}</td><td>{x['recent']:.1f}</td><td>{pct(x['lowshare'], x['btotal'])}</td><td>{pct(x['replied'], x['n'])}</td></tr>" for x in rows) + '</table></div>'
     all_low = sorted((r for h in (x['h'] for x in rows) for r in by[h] if int(r['rating']) <= 2 and (r.get('text') or '').strip()), key=lambda r: r.get('date') or '', reverse=True)[:12]
     total_reviews = sum(x['total'] for x in rows)
     body = f"""<h1>Shopify App Radar</h1><p class="lead">Ratings, latest reviews, recent complaints and developer reply rates for {len(rows)} popular Shopify apps, covering {total_reviews:,} reviews on the Shopify App Store. "Latest reviews avg." shows where an app's rating is heading; "answered" shows how often the developer replies. Free, refreshed every day. Updated {stamp}.</p>
-{table}<h2>Newest 1 and 2 star reviews across all apps</h2>{''.join(review_html(r, r.get('appName')) for r in all_low)}{cta()}"""
+<h2>Compare by category</h2><ul>{''.join(cat_cards)}</ul><h2>All apps</h2>{table}<h2>Newest 1 and 2 star reviews across all apps</h2>{''.join(review_html(r, r.get('appName')) for r in all_low)}{cta()}"""
     page('', f'Shopify App Radar: Ratings, Recent Complaints and Reply Rates of {len(rows)} Shopify Apps',
          f'Compare {len(rows)} popular Shopify apps by rating, review count, latest review trend, share of 1 and 2 star reviews and developer reply rate. Updated daily.', body)
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
