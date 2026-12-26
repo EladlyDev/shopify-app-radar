@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://eladlydev.github.io/shopify-app-radar/sitemap.xml
